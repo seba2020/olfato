@@ -85,34 +85,26 @@ def feed(name, start, end):
         if link is not None:
             yield link.get("href") or link.text,field("title"),field("description") or field("summary") or field("content")
 
+from discovery import EXTRA, SPECIAL, special, shortlist
+FEEDS.update(EXTRA)
+
 def collect(now,seen):
-    names=[*FEEDS,"Hacker News","GitHub"]
+    names=[*SPECIAL,*FEEDS,"Hacker News","GitHub"]
     def fetch(name):
         try:
-            return list(feed(name,now-dt.timedelta(hours=30),now))
+            start=now.astimezone(UTC)-dt.timedelta(hours=30)
+            if name in SPECIAL:
+                return list(special(name,start,now,read,clean))
+            return list(feed(name,start,now))
         except Exception as exc:
             print(name,type(exc).__name__)
             return []
-    items=[]
-    titles=set()
-    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+    with concurrent.futures.ThreadPoolExecutor(10) as pool:
         groups=list(pool.map(fetch,names))
     for name,group in zip(names,groups):
         print(name,len(group))
-    for i in range(6):
-        for name,group in zip(names,groups):
-            if i>=len(group):
-                continue
-            url,title,summary=group[i]
-            if not url or not url.startswith("https://") or not title or url in seen:
-                continue
-            if clean(title).casefold() in titles:
-                continue
-            titles.add(clean(title).casefold())
-            seen.add(url)
-            items.append([name,clean(title)[:105],clean(summary)[:165],url])
-            if len(items)==32:
-                return items
+    items=shortlist(names,groups,seen,clean)
+    print("Recibidos",sum(map(len,groups)),"Candidatos",len(items))
     return items
 
 def generate(items):

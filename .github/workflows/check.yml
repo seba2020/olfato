@@ -25,7 +25,7 @@ jobs:
               return code==200
           url=os.environ['URL'].strip().rstrip('/')
           k=os.environ['KEY'].strip()
-          ok=test('OpenAI model','https://api.openai.com/v1/models/gpt-5-mini',{'Authorization':'Bearer '+os.environ['AI'].strip()})
+          ok=test('OpenAI model','https://api.openai.com/v1/models/gpt-5.4-mini',{'Authorization':'Bearer '+os.environ['AI'].strip()})
           if not re.fullmatch(r'https://[a-z0-9]{20}\.supabase\.co',url): raise SystemExit('Invalid Supabase project URL')
           h={'apikey':k}
           if k.startswith('eyJ'): h['Authorization']='Bearer '+k

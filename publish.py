@@ -68,7 +68,7 @@ def main():
     Hasta tres herramientas para probar. Texto plano sin Markdown ni citas incrustadas."""
     result = post("https://api.openai.com/v1/responses",
                   {"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]},
-                  {"model":os.getenv("MODEL","gpt-5-mini"),"input":prompt,"max_tool_calls":10,"max_output_tokens":10000,
+                  {"model":os.getenv("MODEL","gpt-5.4-mini"),"input":prompt,"max_tool_calls":10,"max_output_tokens":10000,
                    "reasoning":{"effort":"low"},
                    "tools":[{"type":"web_search"}],"tool_choice":"required",
                    "include":["web_search_call.action.sources"],

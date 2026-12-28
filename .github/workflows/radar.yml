@@ -1,17 +1,23 @@
 name: Olfato
 on:
   workflow_dispatch:
+    inputs:
+      preview:
+        description: Probar sin publicar (consume una solicitud)
+        type: boolean
+        default: false
   schedule:
     - cron: '7 11,12 * * *'
 permissions:
   contents: read
+concurrency: olfato-daily
 jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
-      - run: python3 publish.py
+      - run: python3 publish.py ${{ inputs.preview && '--test' || '' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

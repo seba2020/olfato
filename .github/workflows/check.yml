@@ -29,6 +29,10 @@ jobs:
           if not re.fullmatch(r'https://[a-z0-9]{20}\.supabase\.co',url): raise SystemExit('Invalid Supabase project URL')
           h={'apikey':k}
           if k.startswith('eyJ'): h['Authorization']='Bearer '+k
+          elif k.startswith('sb_publishable_'):
+              test('Publishable access',url+'/auth/v1/settings',h)
+              test('Public editions',url+'/rest/v1/editions?select=day,stories&limit=0',h)
+              raise SystemExit('Publishable key instead of secret')
           elif not k.startswith('sb_secret_'): raise SystemExit('Expected secret or service_role key')
           ok &= test('Supabase admin',url+'/auth/v1/admin/users?page=1&per_page=1',h)
           ok &= test('Supabase editions',url+'/rest/v1/editions?select=day,stories&limit=0',h)

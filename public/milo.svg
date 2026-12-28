@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 250">
+<style>
+@keyframes wag{to{transform:rotate(-25deg)}}#tail{transform-origin:342px 164px;animation:wag .44s ease-in-out infinite alternate}
+@keyframes wink{47%,53%{transform:scaleY(1)}50%{transform:scaleY(.05)}}#eyes{transform-origin:0 84px;animation:wink 4s infinite}
+@keyframes bounce{to{transform:translateY(-7px)}}#heart{animation:bounce 1s infinite alternate ease-in-out}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<ellipse cx="235" cy="210" rx="173" ry="12" fill="#eab856"/>
+<g stroke="#40241e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="#ab532b">
+<path id="tail" d="M333 152Q380 159 396 121Q406 114 403 131Q397 167 342 176"/>
+<path d="M168 110Q172 135 216 133L314 132Q366 132 358 187L359 203Q358 213 329 208Q322 205 328 194L324 181Q268 197 195 183L192 204Q188 213 161 207L153 146Z"/>
+<path d="M309 162Q287 175 305 195Q284 214 321 209Q330 208 326 192" />
+<path fill="#ed714e" d="M138 121L164 186L184 150L202 166L194 122Z"/>
+<path d="M106 81Q108 30 160 34Q217 35 211 95Q206 143 143 136Q83 135 76 103Q69 83 106 81Z"/>
+<path fill="#e99759" stroke="none" d="M85 99Q127 79 145 126Q96 135 85 99"/>
+<path fill="#753820" d="M182 57Q208 34 226 87Q241 137 202 140Q169 142 178 96L182 70"/>
+<path fill="#301e1b" d="M69 84Q82 76 95 85Q98 97 81 103Q66 98 69 84"/>
+<g id="eyes" fill="#301e1b"><ellipse cx="123" cy="82" rx="4" ry="7"/><ellipse cx="157" cy="83" rx="4" ry="7"/></g>
+<path d="M107 110Q118 120 130 107M117 65l7 -3M150 62l8 3" fill="none"/>
+<ellipse cx="157" cy="101" rx="10" ry="5" fill="#ff9374" stroke="none"/>
+<path fill="#fff9ee" d="M52 136L131 150L206 128L219 203L141 220L66 207Z"/>
+<path d="M131 150L141 220M75 157L115 164M84 185L118 191M87 195L120 201M152 161L190 151M154 171L192 161" fill="none"/>
+<path fill="#ee835b" d="M79 166L116 173L117 182L81 176Z"/>
+<path d="M209 169Q181 167 189 188Q198 201 217 188M58 165Q82 160 76 181Q71 191 59 185Z"/>
+<path id="heart" fill="#ff805e" d="M257 64C219 47 250 25 258 43C278 22 290 49 257 64Z"/>
+<path fill="#fff8db" d="M317 56Q320 80 337 81Q319 85 317 105Q314 85 297 81Q314 78 317 56ZM44 57L49 70L61 75L49 79L44 92L39 79L27 75L39 70Z"/>
+<path d="M383 193l6 -11m4 13l10 -6M35 196l-6 -8M44 193l1 -10" fill="none"/>
+</g></svg>

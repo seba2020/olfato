@@ -29,7 +29,9 @@ def select(result):
     rows = []
     seen = set()
     trials = 0
-    for row in json.loads("".join(output))["stories"]:
+    raw = "".join(output)
+    data, _ = json.JSONDecoder().raw_decode(raw[raw.index("{"):])
+    for row in data["stories"]:
         if not (isinstance(row,list) and len(row)==7 and type(row[6]) is bool
                 and all(isinstance(s,str) and s.strip() for s in row[:6])):
             continue
@@ -70,7 +72,7 @@ def main():
                    "reasoning":{"effort":"low"},
                    "tools":[{"type":"web_search"}],"tool_choice":"required",
                    "include":["web_search_call.action.sources"],
-                   "text":{"format":{"type":"json_object"}}})
+                   "store":False})
     rows = select(result)
     print("Noticias verificadas por URL",len(rows))
     post(base+"/rest/v1/editions?on_conflict=day",

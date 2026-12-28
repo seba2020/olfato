@@ -21,13 +21,15 @@ import email.utils
 import html
 import re
 import sys
+import urllib.parse
 import xml.etree.ElementTree as ET
 
 UTC = dt.timezone.utc
 FEEDS = {
     "OpenAI":"https://openai.com/news/rss.xml",
     "Google":"https://blog.google/technology/ai/rss/",
-    "Microsoft":"https://blogs.microsoft.com/ai/feed/",
+    "Microsoft":"https://blogs.microsoft.com/feed/",
+    "HN RSS":"https://hnrss.org/frontpage?q=AI",
     "AWS":"https://aws.amazon.com/blogs/machine-learning/feed/",
     "NVIDIA":"https://blogs.nvidia.com/feed/",
     "Hugging Face":"https://huggingface.co/blog/feed.xml",
@@ -38,6 +40,10 @@ FEEDS = {
     "GitHub Blog":"https://github.blog/ai-and-ml/feed/",
     "DeepMind":"https://deepmind.google/blog/rss.xml",
 }
+
+for domain in ("reddit.com","x.com","anthropic.com","microsoft.com"):
+    query=urllib.parse.quote(f"site:{domain} (LLM OR OpenAI OR Claude OR Gemini OR MCP) when:1d")
+    FEEDS[domain]="https://news.google.com/rss/search?q="+query+"&hl=en-US&gl=US&ceid=US:en"
 
 def read(url, headers=None):
     req = urllib.request.Request(url,headers={"User-Agent":"Olfato-news/1.0 (+https://github.com/seba2020/olfato)",**(headers or {})})
@@ -50,9 +56,9 @@ def clean(s):
 def feed(name, start, end):
     if name == "Hacker News":
         data=json.loads(read(f"https://hn.algolia.com/api/v1/search?tags=story&numericFilters=created_at_i%3E{int(start.timestamp())}&hitsPerPage=100"))
-        for h in data["hits"]:
-            if re.search(r"\b(ai|llms?|claude|openai|gpt|agents?|mcp|gemini|inference|anthropic|gpu|deepseek|rag)\b",h["title"] or "",re.I):
-                yield h["url"],h["title"],str(h["points"])+" puntos en HN"
+        for h in data.get("hits",[]):
+            if re.search(r"\b(ai|llms?|claude|openai|gpt|agents?|mcp|gemini|inference|anthropic|gpu|deepseek|rag)\b",h.get("title") or "",re.I):
+                yield h.get("url") or "https://news.ycombinator.com/item?id="+h["objectID"],h["title"],str(h.get("points",0))+" puntos en HN"
         return
     if name == "GitHub":
         query=f"topic:artificial-intelligence+created:%3E={start.date()}"
@@ -88,6 +94,7 @@ def collect(now,seen):
             print(name,type(exc).__name__)
             return []
     items=[]
+    titles=set()
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         groups=list(pool.map(fetch,names))
     for name,group in zip(names,groups):
@@ -99,6 +106,9 @@ def collect(now,seen):
             url,title,summary=group[i]
             if not url or not url.startswith("https://") or not title or url in seen:
                 continue
+            if clean(title).casefold() in titles:
+                continue
+            titles.add(clean(title).casefold())
             seen.add(url)
             items.append([name,clean(title)[:105],clean(summary)[:165],url])
             if len(items)==32:

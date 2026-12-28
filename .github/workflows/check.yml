@@ -1,0 +1,36 @@
+name: Verificar conexiones
+on: workflow_dispatch
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar acceso sin imprimir respuestas
+        env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          AI: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import re, os, urllib.request as http, urllib.error
+          class NoRedirect(http.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          def test(label,url,headers):
+              try:
+                  with http.build_opener(NoRedirect).open(http.Request(url,headers=headers),timeout=15) as r:
+                      code=r.status
+              except urllib.error.HTTPError as e: code=e.code
+              except Exception: code='connection error'
+              print(label,code)
+              return code==200
+          url=os.environ['URL'].strip().rstrip('/')
+          k=os.environ['KEY'].strip()
+          ok=test('OpenAI model','https://api.openai.com/v1/models/gpt-5-mini',{'Authorization':'Bearer '+os.environ['AI'].strip()})
+          if not re.fullmatch(r'https://[a-z0-9]{20}\.supabase\.co',url): raise SystemExit('Invalid Supabase project URL')
+          h={'apikey':k}
+          if k.startswith('eyJ'): h['Authorization']='Bearer '+k
+          elif not k.startswith('sb_secret_'): raise SystemExit('Expected secret or service_role key')
+          ok &= test('Supabase admin',url+'/auth/v1/admin/users?page=1&per_page=1',h)
+          ok &= test('Supabase editions',url+'/rest/v1/editions?select=day,stories&limit=0',h)
+          raise SystemExit(int(not ok))
+          PY
